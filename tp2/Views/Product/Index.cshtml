@@ -1,0 +1,47 @@
+﻿@model IEnumerable<tp2.Models.Product>
+@{
+    ViewData["Title"] = "Liste des produits";
+}
+
+<h1>Liste des produits</h1>
+
+@* <div class="row mb-3">
+    <div class="col-md-4">
+        <form asp-action="Index" method="get" class="form-inline">
+            <input type="text" name="searchString" class="form-control mr-2" placeholder="Recherche..." />
+            <select name="categoryId" class="form-control mr-2">
+                <option value="">Toutes les catégories</option>
+                @foreach (var c in ViewBag.Categories as SelectList)
+                {
+                    <option value="@c.Value">@c.Text</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+</div> *@
+
+<div class="row">
+    @foreach (var product in Model)
+    {
+        var photoPath = "~/images/" + (product.Image ?? "noimage.jpg");
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <img class="card-img-top" src="@Url.Content(photoPath)" alt="Image produit" style="height:200px; object-fit:contain;">
+
+                <div class="card-body">
+                    <h5 class="card-title">@product.Name</h5>
+                    <p class="card-text">Prix: @product.Price €</p>
+                    <p class="card-text">Quantité: @product.QteStock</p>
+                    <p class="card-text">Catégorie: @product.Category?.CategoryName</p>
+                </div>
+                <div class="card-footer text-center">
+                    <a asp-action="Details" asp-route-id="@product.ProductId" class="btn btn-sm btn-primary">View</a>
+                    <a asp-action="Edit" asp-route-id="@product.ProductId" class="btn btn-sm btn-warning">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@product.ProductId" class="btn btn-sm btn-danger">Delete</a>
+
+                </div>
+            </div>
+        </div>
+    }
+</div>
