@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System;
 using System.IO;
 using System.Linq;
 using tp2.Models;
@@ -28,23 +29,27 @@ namespace tp2.Controllers
 
         // GET: Product
         [AllowAnonymous]
-
-        public IActionResult Index(string searchString, int? categoryId)
+        public IActionResult Index(int? categoryId, int page = 1)
         {
-            var products = _productRepository.GetAll();
+            int pageSize = 4; // Nombre de produits par page
 
-            if (!string.IsNullOrEmpty(searchString))
-            {
-                products = products.Where(p => p.Name.Contains(searchString) ||
-                                               p.Category.CategoryName.Contains(searchString)).ToList();
-            }
+            var categories = _categoryRepository.GetAll();
+            ViewData["Categories"] = categories;
+
+            var productsQuery = _productRepository.GetAllProducts(); // IQueryable<Product>
 
             if (categoryId.HasValue)
             {
-                products = products.Where(p => p.CategoryId == categoryId.Value).ToList();
+                productsQuery = productsQuery.Where(p => p.CategoryId == categoryId.Value);
             }
 
-            ViewBag.Categories = new SelectList(_categoryRepository.GetAll(), "CategoryId", "CategoryName");
+            var totalProducts = productsQuery.Count();
+            var products = productsQuery.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+            ViewBag.TotalPages = (int)Math.Ceiling((double)totalProducts / pageSize);
+            ViewBag.CurrentPage = page;
+            ViewBag.CategoryId = categoryId;
+
             return View(products);
         }
 
@@ -52,6 +57,7 @@ namespace tp2.Controllers
         [AllowAnonymous]
         public IActionResult Details(int id)
         {
+            ViewData["Categories"] = _categoryRepository.GetAll();
             var product = _productRepository.GetById(id);
             if (product == null) return NotFound();
             return View(product);
@@ -60,6 +66,7 @@ namespace tp2.Controllers
         // GET: Product/Create
         public IActionResult Create()
         {
+            ViewData["Categories"] = _categoryRepository.GetAll();
             ViewBag.Categories = new SelectList(_categoryRepository.GetAll(), "CategoryId", "CategoryName");
             return View();
         }
@@ -75,7 +82,6 @@ namespace tp2.Controllers
 
                 if (model.ImagePath != null)
                 {
-                    // Vérification de l'extension de l'image
                     var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
                     var ext = Path.GetExtension(model.ImagePath.FileName).ToLower();
                     if (!allowedExtensions.Contains(ext))
@@ -121,6 +127,8 @@ namespace tp2.Controllers
             var product = _productRepository.GetById(id);
             if (product == null) return NotFound();
 
+            ViewData["Categories"] = _categoryRepository.GetAll();
+
             var model = new EditViewModel
             {
                 ProductId = product.ProductId,
@@ -149,7 +157,6 @@ namespace tp2.Controllers
 
                 if (model.ImagePath != null)
                 {
-                    // Vérification de l'extension de l'image
                     var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
                     var ext = Path.GetExtension(model.ImagePath.FileName).ToLower();
                     if (!allowedExtensions.Contains(ext))
@@ -171,7 +178,6 @@ namespace tp2.Controllers
                         model.ImagePath.CopyTo(fileStream);
                     }
 
-                    // Supprimer l’ancienne image
                     if (!string.IsNullOrEmpty(product.Image))
                     {
                         string oldFilePath = Path.Combine(uploadsFolder, product.Image);
@@ -197,9 +203,11 @@ namespace tp2.Controllers
         // GET: Product/Delete/5
         public IActionResult Delete(int id)
         {
+            ViewData["Categories"] = _categoryRepository.GetAll();
+
             var product = _productRepository.GetById(id);
             if (product == null) return NotFound();
-            return View(product); // affiche Delete.cshtml
+            return View(product);
         }
 
         // POST: Product/Delete/5
@@ -225,18 +233,17 @@ namespace tp2.Controllers
         }
 
         [AllowAnonymous]
-        // GET: Product/Search
         public IActionResult Search(string val)
         {
+            ViewData["Categories"] = _categoryRepository.GetAll();
+
             if (string.IsNullOrEmpty(val))
             {
-                // Si rien n'est saisi, retourne tous les produits
                 var allProducts = _productRepository.GetAll();
                 ViewBag.Categories = new SelectList(_categoryRepository.GetAll(), "CategoryId", "CategoryName");
                 return View("Index", allProducts);
             }
 
-            // Recherche par nom de produit ou nom de catégorie
             var result = _productRepository.GetAll()
                 .Where(p => p.Name.Contains(val) || p.Category.CategoryName.Contains(val))
                 .ToList();
@@ -244,9 +251,5 @@ namespace tp2.Controllers
             ViewBag.Categories = new SelectList(_categoryRepository.GetAll(), "CategoryId", "CategoryName");
             return View("Index", result);
         }
-
-
     }
-
-
 }

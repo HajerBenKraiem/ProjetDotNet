@@ -30,6 +30,11 @@ namespace tp2.Controllers
         // GET: Category/Details/5
         public IActionResult Details(int id)
         {
+
+            // Récupérer toutes les catégories
+            var categories = _categoryRepository.GetAll();
+            ViewData["Categories"] = categories;
+
             var category = _categoryRepository.GetById(id);
             if (category == null)
             {
@@ -41,6 +46,10 @@ namespace tp2.Controllers
         // GET: Category/Create
         public IActionResult Create()
         {
+            // Récupérer toutes les catégories
+            var categories = _categoryRepository.GetAll();
+            ViewData["Categories"] = categories;
+
             return View();
         }
 
@@ -67,6 +76,11 @@ namespace tp2.Controllers
         // GET: Category/Edit/5
         public IActionResult Edit(int id)
         {
+            // Récupérer toutes les catégories
+            var categories = _categoryRepository.GetAll();
+            ViewData["Categories"] = categories;
+
+
             var category = _categoryRepository.GetById(id);
             if (category == null)
             {
@@ -94,6 +108,11 @@ namespace tp2.Controllers
         // GET: Category/Delete/5
         public IActionResult Delete(int id)
         {
+
+            // Récupérer toutes les catégories
+            var categories = _categoryRepository.GetAll();
+            ViewData["Categories"] = categories;
+
             var category = _categoryRepository.GetById(id);
             if (category == null)
             {

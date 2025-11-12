@@ -15,6 +15,9 @@
 <body>
     <header>
         <nav class="navbar navbar-expand-sm navbar-dark bg-dark border-bottom box-shadow mb-3">
+            <button class="btn btn-outline-primary">
+                <img src="~/images/menu.png" alt="Ouvrir la liste des catégories" id="toggleMenu" style="width:40px; height:40px; object-fit:cover;" />
+            </button>
             <div class="container-fluid">
                 <!-- Logo / Titre -->
                 <a class="navbar-brand text-warning" asp-area="" asp-controller="Home" asp-action="Index">
@@ -46,6 +49,14 @@
                             <li><a class="dropdown-item" asp-controller="Product" asp-action="Create">Créer un article</a></li>
                         </ul>
                     </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-light" asp-controller="Panier" asp-action="Index">
+                                <img src="~/images/panier_vide.png.png" alt="Panier" style="width:25px; height:25px; margin-right:5px;">
+                                Mon Panier
+                            </a>
+                        </li>
+
 
                         <!-- Menu visible uniquement pour les ADMIN -->
                         @if (SignInManager.IsSignedIn(User) && User.IsInRole("Admin"))
@@ -96,17 +107,29 @@
         </nav>
     </header>
 
-    <!-- Corps principal -->
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Menu latéral pour les catégories -->
+            <div class="col-md-2" id="sidebar" style="display: none;">
+                <p> </p>
+                <ul class="list-group">
+                    @await Html.PartialAsync("_CategoriesMenu"
+                                        , ViewData["Categories"])
+                </ul>
+            </div>
+            <!-- Contenu principal -->
+            <div class="col-md-9" id="mainContent">
+                <main role="main" class="pb-3">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
     </div>
 
     <!-- Pied de page -->
     <footer class="border-top footer text-muted bg-dark text-center text-light py-3">
         <div class="container">
-            &copy; 2025 - gestion des articles - <a class="text-warning" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2025 - gestion des articles -Hajer Ben Kraiem <a class="text-warning" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
 
